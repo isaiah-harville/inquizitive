@@ -94,6 +94,10 @@ Passwords are hashed with scrypt. Sessions are random 256-bit tokens stored only
 SHA-256 hashes, in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` when `APP_URL` is
 https). State-changing requests must come from the app's own origin.
 
+Desktop sync and AI assistants sign in with tokens that each user creates under
+**Settings → Devices and AI assistants**. They're stored as SHA-256 hashes and sent as
+`Authorization: Bearer`, in every auth mode. See [sync.md](sync.md) and [mcp.md](mcp.md).
+
 ## Sharing in a school
 
 Each set is **private** (default) or **shared with everyone on the server**. Shared sets

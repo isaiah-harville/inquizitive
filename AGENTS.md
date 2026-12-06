@@ -55,6 +55,8 @@ These hold the system together. A change that breaks one needs an ADR in `docs/a
 
 **Add a study algorithm or question type.** Put the logic in `domain/` as pure functions taking a seed, unit-test it in `tests/unit/`, then wire the UI in `app/(study)/study/`.
 
+**Add an MCP tool.** Add a row to the tool table in `server/mcp.ts` that calls `createCoreApi`, reuse the zod schemas from `server/rpc.ts`, add a case to `tests/integration/mcp.test.ts`, and list the tool in `docs/mcp.md`. Keep irreversible and admin methods out ([ADR 0007](docs/adr/0007-mcp-endpoint.md)).
+
 **Change a synced table.** Make sure every mutation bumps `updated_at`, add the column to the row schema in `services/sync/rows.ts` and to `exportRows`/`applyRows` in `services/sync/store.ts`, and extend `tests/integration/sync.test.ts`.
 
 **Add a server setting.** Add it to the schema in `server/config.ts` (the only place that reads `process.env` at runtime), `.env.example`, `docs/self-hosting.md` and `chart/inquizitive/values.yaml`.

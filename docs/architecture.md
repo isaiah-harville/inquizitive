@@ -43,7 +43,8 @@ Inquizitive is one TypeScript codebase that runs in three shapes:
   date bucketing) branch on `db.dialect`.
 - **`services/api/core.ts`**: the application API. Every UI action goes through it,
   and it enforces authorization. The desktop app uses it in-process; the server
-  exposes it over `/api/rpc` with per-method argument validation (`server/rpc.ts`).
+  exposes it over `/api/rpc` with per-method argument validation (`server/rpc.ts`),
+  and a curated set of it as MCP tools at `/api/mcp` (`server/mcp.ts`).
 - **`services/import-export/`**: the delimited-text parser (paste/CSV/TSV), CSV export,
   the native bundle (versioned JSON, zod-validated) and ZIP archives.
 - **`server/`**: server-only code. Config, the database and blob-store factories,
