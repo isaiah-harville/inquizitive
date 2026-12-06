@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import type { User } from '@/domain/models';
-import { ApiError, type ApiMethod, createCoreApi } from '@/services/api/core';
+import { ApiError, type ApiMethod, type CoreApi, createCoreApi } from '@/services/api/core';
 import { serverConfig } from './config';
 import { serverDb } from './db';
 import { blobStore, MEDIA_NAME } from './storage';
 
-const id = z.string().min(1).max(64);
-const ids = z.array(id).max(20_000);
-const shortText = z.string().max(300);
+export const id = z.string().min(1).max(64);
+export const ids = z.array(id).max(20_000);
+export const shortText = z.string().max(300);
 const longText = z.string().max(20_000);
 const mode = z.enum(['flashcards', 'learn', 'test', 'match', 'review']);
 const visibility = z.enum(['private', 'shared']);
@@ -15,31 +15,41 @@ const json = z
   .unknown()
   .refine((v) => JSON.stringify(v ?? null).length <= 2_000_000, 'state too large');
 
-const cardDraft = z.object({
+export const tagList = z.array(z.string().max(40)).max(50);
+export const searchQuery = z.string().max(200);
+export const searchLimit = z.number().int().max(100);
+
+export const cardDraft = z.object({
   front: longText,
   back: longText,
   explanation: longText.optional(),
   acceptedAnswers: z.array(z.string().max(500)).max(50).optional(),
 });
+export const cardDrafts = z.array(cardDraft).max(20_000);
 
-const setDraft = z.object({
+export const setDraft = z.object({
   title: shortText,
   description: longText.optional(),
   folderId: id.nullable().optional(),
-  tags: z.array(z.string().max(40)).max(50).optional(),
+  tags: tagList.optional(),
   visibility: visibility.optional(),
 });
 
-const listOpts = z
-  .object({
-    scope: z.enum(['mine', 'shared', 'studied']).optional(),
-    folderId: id.nullable().optional(),
-    sort: z.enum(['title', 'created', 'updated', 'studied']).optional(),
-    archived: z.enum(['exclude', 'only', 'include']).optional(),
-    tag: z.string().max(40).optional(),
-    limit: z.number().int().min(1).max(1000).optional(),
-  })
-  .optional();
+export const setPatch = z.object({
+  title: shortText.optional(),
+  description: longText.optional(),
+  folderId: id.nullable().optional(),
+  visibility: visibility.optional(),
+});
+
+export const listSetsOptions = z.object({
+  scope: z.enum(['mine', 'shared', 'studied']).optional(),
+  folderId: id.nullable().optional(),
+  sort: z.enum(['title', 'created', 'updated', 'studied']).optional(),
+  archived: z.enum(['exclude', 'only', 'include']).optional(),
+  tag: z.string().max(40).optional(),
+  limit: z.number().int().min(1).max(1000).optional(),
+});
 
 const schedulingCard = z
   .object({
@@ -69,19 +79,11 @@ const attempts = z
 
 const ARGS: Record<ApiMethod, z.ZodType<unknown[]>> = {
   me: z.tuple([]),
-  listSets: z.tuple([listOpts]),
+  listSets: z.tuple([listSetsOptions.optional()]),
   getSet: z.tuple([id]),
   createSet: z.tuple([setDraft]),
-  updateSet: z.tuple([
-    id,
-    z.object({
-      title: shortText.optional(),
-      description: longText.optional(),
-      folderId: id.nullable().optional(),
-      visibility: visibility.optional(),
-    }),
-  ]),
-  setTags: z.tuple([id, z.array(z.string().max(40)).max(50)]),
+  updateSet: z.tuple([id, setPatch]),
+  setTags: z.tuple([id, tagList]),
   duplicateSet: z.tuple([id]),
   archiveSet: z.tuple([id, z.boolean()]),
   trashSet: z.tuple([id]),
@@ -96,7 +98,7 @@ const ARGS: Record<ApiMethod, z.ZodType<unknown[]>> = {
   renameFolder: z.tuple([id, shortText]),
   deleteFolder: z.tuple([id]),
   createCard: z.tuple([id, cardDraft, id.optional(), z.string().uuid().optional()]),
-  insertCards: z.tuple([id, z.array(cardDraft).max(20_000)]),
+  insertCards: z.tuple([id, cardDrafts]),
   updateCard: z.tuple([id, cardDraft.partial()]),
   deleteCards: z.tuple([ids]),
   reorderCards: z.tuple([id, ids]),
@@ -146,7 +148,7 @@ const ARGS: Record<ApiMethod, z.ZodType<unknown[]>> = {
       endOfDay: z.number(),
     }),
   ]),
-  search: z.tuple([z.string().max(200), z.number().int().max(100).optional()]),
+  search: z.tuple([searchQuery, searchLimit.optional()]),
   getSettings: z.tuple([]),
   setSetting: z.tuple([z.string().max(64), json]),
   exportLibrary: z.tuple([
@@ -180,12 +182,16 @@ export async function dispatch(user: User, method: ApiMethod, rawArgs: unknown):
       400,
     );
   }
+  const api = await coreApiFor(user);
+  const fn = api[method] as (...args: unknown[]) => Promise<unknown>;
+  return fn(...parsed.data);
+}
+
+export async function coreApiFor(user: User): Promise<CoreApi> {
   const db = await serverDb();
   const store = await blobStore();
-  const api = createCoreApi(db, user, {
+  return createCoreApi(db, user, {
     deleteMedia: (path) => store.delete(path),
     requestRetention: serverConfig().FSRS_RETENTION,
   });
-  const fn = api[method] as (...args: unknown[]) => Promise<unknown>;
-  return fn(...parsed.data);
 }
