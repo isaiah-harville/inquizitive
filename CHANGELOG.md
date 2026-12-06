@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-06
+
 ### Added
 
 - MCP endpoint at `/api/mcp/` on self-hosted servers: each user connects an AI assistant with their own token to list, search, create and edit sets, cards and folders.
