@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- MCP endpoint at `/api/mcp/` on self-hosted servers: each user connects an AI assistant with their own token to list, search, create and edit sets, cards and folders.
+
+### Changed
+
+- Settings → Desktop sync is now **Devices and AI assistants**; its tokens work for desktop sync and MCP.
+
 ## 0.1.1 - 2026-11-22
 
 ### Fixed

@@ -17,6 +17,7 @@ storage and single sign-on.
 - **Own your data:** export a set or your whole library (with images and history) to a
   versioned ZIP; restore without ever overwriting
 - **Desktop ↔ server sync:** link the desktop app to your account on a server with a device token
+- **AI assistants:** connect Claude or another MCP client to your server account to make and edit sets
 - **Search, folders, tags, stats, streaks, light and dark themes**
 
 ## Quick start
@@ -68,6 +69,7 @@ bun run dev                # http://localhost:3000 (server mode, SQLite in ./dat
 | [docs/self-hosting.md](docs/self-hosting.md) | Docker, Kubernetes, PostgreSQL, S3, OIDC / SSO |
 | [docs/data-format.md](docs/data-format.md) | Import formats and the portable archive format |
 | [docs/sync.md](docs/sync.md) | Syncing the desktop app with a server |
+| [docs/mcp.md](docs/mcp.md) | Connecting an AI assistant over MCP |
 | [docs/adr/](docs/adr) | Architecture decision records |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
 | [examples/](examples) | Sample files to try the importer with |

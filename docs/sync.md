@@ -5,14 +5,14 @@ server: a school's, or one you host yourself.
 
 ## Set it up
 
-1. On the server, sign in and open **Settings → Desktop sync**. Name the device and
+1. On the server, sign in and open **Settings → Devices and AI assistants**. Name the device and
    choose **Create token**. Copy the token; it's shown only once.
 2. In the desktop app, open **Settings → Sync with a server**. Enter the server address
    (for example `https://study.example.edu`) and paste the token.
 3. Choose **Connect and sync**.
 
 After that the app syncs when it starts, every 15 minutes, and when you choose
-**Sync now**. Revoke a device under **Settings → Desktop sync** on the server.
+**Sync now**. Revoke a device under **Settings → Devices and AI assistants** on the server.
 
 ## What syncs
 

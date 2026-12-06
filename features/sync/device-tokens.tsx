@@ -21,7 +21,7 @@ async function devicesRequest<T>(init?: RequestInit, query = ''): Promise<T> {
   return body;
 }
 
-/** Server settings: create and revoke the tokens desktop apps use to sync. */
+/** Server settings: create and revoke the tokens desktop apps and AI assistants use. */
 export function DeviceTokens() {
   const confirm = useConfirm();
   const [name, setName] = useState('');
@@ -53,7 +53,7 @@ export function DeviceTokens() {
       !(await confirm({
         title: `Disconnect “${device.name}”?`,
         description:
-          'That device stops syncing until you give it a new token. Its local copy is kept.',
+          'It loses access to your account until you give it a new token. A desktop app keeps its local copy.',
         confirmLabel: 'Disconnect',
         destructive: true,
       }))
@@ -63,15 +63,18 @@ export function DeviceTokens() {
     void refetch();
   };
 
+  const origin = typeof window === 'undefined' ? '' : window.location.origin;
+
   return (
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground text-sm">
         In the Inquizitive desktop app, open Settings → Sync with a server, then paste this server's
-        address (
-        <code className="rounded bg-muted px-1">
-          {typeof window === 'undefined' ? '' : window.location.origin}
-        </code>
-        ) and a token from here.
+        address (<code className="rounded bg-muted px-1">{origin}</code>) and a token from here.
+      </p>
+      <p className="text-muted-foreground text-sm">
+        To let an AI assistant work with your sets, add the MCP server{' '}
+        <code className="rounded bg-muted px-1">{origin}/api/mcp/</code> to it and send the token in
+        an <code className="rounded bg-muted px-1">Authorization: Bearer</code> header.
       </p>
       <form
         className="flex max-w-md gap-2"
@@ -81,10 +84,10 @@ export function DeviceTokens() {
         }}
       >
         <Input
-          placeholder="Device name, e.g. School laptop"
+          placeholder="Name, e.g. School laptop or Claude"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          aria-label="Device name"
+          aria-label="Token name"
           maxLength={80}
         />
         <Button type="submit">
@@ -95,12 +98,7 @@ export function DeviceTokens() {
         <div className="flex max-w-xl flex-col gap-2 rounded-xl border border-primary/40 bg-primary/5 p-4">
           <div className="font-semibold text-sm">Copy this token now. It won't be shown again.</div>
           <div className="flex gap-2">
-            <Input
-              readOnly
-              value={created}
-              className="font-mono text-xs"
-              aria-label="New sync token"
-            />
+            <Input readOnly value={created} className="font-mono text-xs" aria-label="New token" />
             <Button
               variant="outline"
               onClick={async () => {
@@ -121,7 +119,7 @@ export function DeviceTokens() {
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium text-sm">{d.name}</div>
                 <div className="text-muted-foreground text-xs">
-                  Created {relativeTime(d.createdAt)} · last synced {relativeTime(d.lastUsedAt)}
+                  Created {relativeTime(d.createdAt)} · last used {relativeTime(d.lastUsedAt)}
                 </div>
               </div>
               <Button
