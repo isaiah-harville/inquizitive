@@ -216,8 +216,8 @@ export default function SettingsPage() {
         {session?.backend === 'server' && (
           <Section
             icon={Laptop}
-            title="Desktop sync"
-            description="Let the Inquizitive desktop app sync your library with this server."
+            title="Devices and AI assistants"
+            description="Let the Inquizitive desktop app or an AI assistant use your account on this server."
           >
             <DeviceTokens />
           </Section>

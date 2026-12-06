@@ -70,7 +70,7 @@ export function DesktopSync() {
       >
         <p className="text-muted-foreground text-sm">
           Keep this library in step with your account on a school or self-hosted Inquizitive server.
-          Create a token there under Settings → Desktop sync.
+          Create a token there under Settings → Devices and AI assistants.
         </p>
         <div className="grid gap-1.5">
           <Label htmlFor="sync-url">Server address</Label>
